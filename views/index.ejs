@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Project Hours Tracker</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+    <div id="loading" class="loading-screen">
+        <div class="text-center">
+            <div class="loading-spinner"></div>
+            <h2 class="text-white text-xl font-semibold mb-2">Loading Projects</h2>
+            <p class="text-indigo-200">Fetching your engineering data...</p>
+        </div>
+    </div>
+    
+    <div id="content" class="hidden">
+        <div class="page-container">
+            <div class="container">
+                <!-- Header Section -->
+                <div class="text-center mb-12">
+                    <h1 class="text-5xl font-bold text-white mb-4 drop-shadow-lg">
+                        Engineering Projects
+                    </h1>
+                    <p class="text-indigo-200 text-lg">
+                        Track your project hours and stay on budget
+                    </p>
+                </div>
+
+                <% if (projects && projects.length > 0) { %>
+                    <% 
+                        const totalWorked = projects.reduce((sum, p) => sum + p.workedHours, 0);
+                        const totalAllowed = projects.reduce((sum, p) => sum + p.allowedHours, 0);
+                        const totalRemaining = totalAllowed - totalWorked;
+                    %>
+
+                    <!-- Stats Cards -->
+                    <div class="grid grid-3 mb-8">
+                        <div class="glass-morphism stats-card card-hover">
+                            <div class="stats-icon blue">
+                                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>
+                                </svg>
+                            </div>
+                            <div>
+                                <p class="text-indigo-200 text-sm font-medium">Total Projects</p>
+                                <p class="text-white text-2xl font-bold"><%= projects.length %></p>
+                            </div>
+                        </div>
+
+                        <div class="glass-morphism stats-card card-hover">
+                            <div class="stats-icon green">
+                                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                </svg>
+                            </div>
+                            <div>
+                                <p class="text-indigo-200 text-sm font-medium">Hours Worked</p>
+                                <p class="text-white text-2xl font-bold"><%= totalWorked.toFixed(1) %></p>
+                            </div>
+                        </div>
+
+                        <div class="glass-morphism stats-card card-hover">
+                            <div class="stats-icon purple">
+                                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+                                </svg>
+                            </div>
+                            <div>
+                                <p class="text-indigo-200 text-sm font-medium">Budget Remaining</p>
+                                <p class="text-<%= totalRemaining >= 0 ? 'green' : 'red' %>-300 text-2xl font-bold">
+                                    <%= totalRemaining.toFixed(1) %>h
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Projects Table -->
+                    <div class="glass-morphism card-hover">
+                        <div class="px-6 py-4 table-header">
+                            <h2 class="text-xl font-semibold text-white">Project Details</h2>
+                        </div>
+                        
+                        <div class="table-container">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Project</th>
+                                        <th>Progress</th>
+                                        <th>Worked</th>
+                                        <th>Budget</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <% projects.forEach((proj, index) => { %>
+                                        <% 
+                                            const remaining = proj.allowedHours - proj.workedHours;
+                                            const progress = proj.allowedHours > 0 ? (proj.workedHours / proj.allowedHours * 100) : 0;
+                                            const isOverBudget = progress > 100;
+                                        %>
+                                        <tr style="animation-delay: <%= index * 0.1 %>s">
+                                            <td>
+                                                <div>
+                                                    <div class="text-sm font-medium text-white"><%= proj.name %></div>
+                                                    <div class="text-xs text-indigo-200">Project #<%= index + 1 %></div>
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <div class="progress-bar-container">
+                                                    <div class="progress-bar <%= isOverBudget ? 'progress-over' : 'progress-normal' %>" 
+                                                         style="width: <%= Math.min(progress, 100) %>%"></div>
+                                                </div>
+                                                <div class="text-xs text-indigo-200"><%= progress.toFixed(1) %>% complete</div>
+                                            </td>
+                                            <td><div class="text-sm font-medium text-white"><%= proj.workedHours %>h</div></td>
+                                            <td><div class="text-sm font-medium text-white"><%= proj.allowedHours %>h</div></td>
+                                            <td>
+                                                <% if (remaining >= 0) { %>
+                                                    <span class="badge badge-success">
+                                                        <svg fill="currentColor" viewBox="0 0 20 20">
+                                                            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path>
+                                                        </svg>
+                                                        On Budget
+                                                    </span>
+                                                <% } else { %>
+                                                    <span class="badge badge-error">
+                                                        <svg fill="currentColor" viewBox="0 0 20 20">
+                                                            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"></path>
+                                                        </svg>
+                                                        Over Budget
+                                                    </span>
+                                                <% } %>
+                                            </td>
+                                        </tr>
+                                    <% }); %>
+                                </tbody>
+                                
+                                <!-- Summary Row -->
+                                <tfoot class="table-footer">
+                                    <tr>
+                                        <td class="font-bold text-white">Total</td>
+                                        <td>
+                                            <% const overallProgress = (totalWorked / totalAllowed * 100); %>
+                                            <div class="progress-bar-container">
+                                                <div class="progress-bar <%= overallProgress > 100 ? 'progress-over' : 'progress-normal' %>" 
+                                                     style="width: <%= Math.min(overallProgress, 100) %>%"></div>
+                                            </div>
+                                            <div class="text-xs text-indigo-200"><%= overallProgress.toFixed(1) %>% complete</div>
+                                        </td>
+                                        <td class="font-bold text-white"><%= totalWorked.toFixed(1) %>h</td>
+                                        <td class="font-bold text-white"><%= totalAllowed.toFixed(1) %>h</td>
+                                        <td class="font-bold text-<%= totalRemaining >= 0 ? 'green' : 'red' %>-300">
+                                            <%= totalRemaining.toFixed(1) %>h remaining
+                                        </td>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                    </div>
+                    
+                <% } else { %>
+                    <div class="glass-morphism no-projects">
+                        <svg class="mx-auto h-12 w-12 text-indigo-300 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                        </svg>
+                        <h3 class="text-lg font-medium text-white mb-2">No Projects Found</h3>
+                        <p class="text-indigo-200">
+                            No engineering projects found or there was an error loading the data.
+                        </p>
+                    </div>
+                <% } %>
+                
+                <!-- Footer -->
+                <div class="text-center mt-12">
+                    <p class="text-indigo-200 text-sm" id="last-updated">
+                        Last updated: Loading...
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="/js/app.js"></script>
+</body>
+</html>
